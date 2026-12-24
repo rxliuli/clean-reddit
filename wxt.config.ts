@@ -34,6 +34,7 @@ export default defineConfig({
         email: 'rxliuli@gmail.com',
       },
       action: {
+        default_title: 'Clean for Reddit',
         default_icon: {
           '16': 'icon/16.png',
           '32': 'icon/32.png',
@@ -62,8 +63,9 @@ export default defineConfig({
       // @ts-expect-error
       manifest.author = 'rxliuli'
     } else if (env.browser === 'safari') {
-      manifest.name = 'Clean for Reddit'
+      manifest.name = 'CleanSub'
       manifest.description = 'Remove clutter and distractions from your feed'
+      manifest.homepage_url = 'https://store.rxliuli.com/support/'
       manifest.icons = {
         '16': 'icon/safari/16.png',
         '32': 'icon/safari/32.png',
@@ -71,9 +73,17 @@ export default defineConfig({
         '96': 'icon/safari/96.png',
         '128': 'icon/safari/128.png',
       }
+      manifest.action!.default_title = 'CleanSub'
       manifest.action!.default_icon = manifest.icons
     }
     return manifest
+  },
+  hooks: {
+    'build:manifestGenerated': (wxt, manifest) => {
+      if (wxt.config.browser === 'safari' && manifest.action) {
+        manifest.action.default_title = 'CleanSub'
+      }
+    },
   },
   webExt: {
     disabled: true,

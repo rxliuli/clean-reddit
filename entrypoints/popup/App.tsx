@@ -14,6 +14,23 @@ import { getConfig, setConfig } from '@/lib/config'
 import { messager } from '@/lib/message'
 import type { BasePlugin } from '@/lib/plugins/type'
 
+const isSafari = import.meta.env.BROWSER === 'safari'
+const APP_NAME = isSafari ? 'CleanSub' : 'Clean Reddit'
+
+const safariPluginLabels: Record<string, string> = {
+  inc: 'Company links',
+  games: 'Games (left sidebar)',
+  'advertise-on-reddit': 'Advertise (avatar menu)',
+  'try-reddit-pro': 'Pro tools (avatar menu)',
+}
+
+function getPluginLabel(plugin: BasePlugin): string {
+  if (isSafari && safariPluginLabels[plugin.name]) {
+    return safariPluginLabels[plugin.name]!
+  }
+  return plugin.description
+}
+
 const groupLabels: Record<keyof typeof pluginGroups, string> = {
   ads: 'Ads & Promotions',
   ai: 'AI Features',
@@ -48,6 +65,7 @@ export function App() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    document.title = APP_NAME
     getConfig().then((cfg) => {
       setConfigState(cfg)
       setLoading(false)
@@ -75,7 +93,7 @@ export function App() {
   return (
     <div className="w-full min-w-80 p-4">
       <div className="flex items-center justify-between mb-2">
-        <h1 className="text-lg font-semibold">Clean Reddit</h1>
+        <h1 className="text-lg font-semibold">{APP_NAME}</h1>
         <div className="flex items-center gap-2">
           <a
             href="https://store.rxliuli.com/"
@@ -107,7 +125,7 @@ export function App() {
                   {pluginGroups[groupKey].map((plugin) => (
                     <PluginSwitch
                       key={plugin.name}
-                      plugin={plugin}
+                      plugin={{ ...plugin, description: getPluginLabel(plugin) }}
                       visible={config[plugin.name] ?? false}
                       onToggle={(visible) => handleToggle(plugin.name, visible)}
                     />
